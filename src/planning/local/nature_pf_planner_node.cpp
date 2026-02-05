@@ -8,8 +8,8 @@
  * 
  * \date 1/19/2022
  */
-// ROS includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 // nature includes
 #include "nature/planning/local/pf_planner.h"
@@ -81,7 +81,7 @@ int main(int argc, char *argv[]){
   unsigned int loop_count = 0;
   float dt = 1.0f / rate;
   float elapsed_time = 0.0f;
-  nature::node::Rate rosrate(rate);
+  nature::node::Rate loop_rate(rate);
   while (nature::node::ok()){
     double start_secs = n->get_now_seconds();
     if (global_path.poses.size() > 0 && odom_rcvd && grid.data.size() > 0){
@@ -139,7 +139,7 @@ int main(int argc, char *argv[]){
     }
 
     n->spin_some();
-    rosrate.sleep();
+    loop_rate.sleep();
   }
 
   return 0;

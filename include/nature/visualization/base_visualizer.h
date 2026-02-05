@@ -7,8 +7,8 @@ namespace nature{
   namespace visualization{
 
     /**
-    * Base null visualizer with no image display support
-    * Used when RVIZ display is active since RVIZ uses inherit ROS messages for visualization and requires no image display
+    * Base null visualizer with no image display support.
+    * Used when an external visualization backend is active and no image display is required.
     */
     class VisualizerBase{
     public:

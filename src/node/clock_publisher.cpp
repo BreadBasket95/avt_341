@@ -1,34 +1,25 @@
 #include "nature/node/clock_publisher.h"
 
-#ifdef ROS_1
+namespace nature {
+namespace node {
 
-std::shared_ptr<nature::node::ClockPublisher>
-nature::node::ClockPublisher::make_shared(const std::string &topic_name, int qos, std::shared_ptr<nature::node::NodeProxy> node) {
-  return std::make_shared<nature::node::ClockPublisher>(topic_name, qos, node);
+std::shared_ptr<ClockPublisher> ClockPublisher::make_shared(const std::string &topic_name, int qos,
+                                                            std::shared_ptr<NodeProxy> node) {
+  return std::make_shared<ClockPublisher>(topic_name, qos, node);
 }
 
-nature::node::ClockPublisher::ClockPublisher(const std::string topic_name, int qos, std::shared_ptr<nature::node::NodeProxy> node) {
-    pub_ = node->create_publisher<rosgraph_msgs::Clock>("clock", 1);
+ClockPublisher::ClockPublisher(const std::string &topic_name, int qos, std::shared_ptr<NodeProxy> node) {
+  pub_ = node->create_publisher<nature::msg::Clock>(topic_name, qos);
 }
 
-void nature::node::ClockPublisher::publish(double elapsed_time) {
-    rosgraph_msgs::Clock clock_msg;
-    clock_msg.clock = nature::node::time_from_seconds(elapsed_time);
-    pub_->publish(clock_msg);
+void ClockPublisher::publish(double elapsed_time) {
+  if (!pub_) {
+    return;
+  }
+  nature::msg::Clock clock_msg;
+  clock_msg.clock = elapsed_time;
+  pub_->publish(clock_msg);
 }
 
-#else
-
-std::shared_ptr<nature::node::ClockPublisher>
-nature::node::ClockPublisher::make_shared(const std::string &topic_name, int qos, std::shared_ptr<nature::node::NodeProxy> node) {
-  return std::make_shared<nature::node::ClockPublisher>(topic_name, qos, node);
-}
-
-nature::node::ClockPublisher::ClockPublisher(const std::string topic_name, int qos, std::shared_ptr<nature::node::NodeProxy> node) {
-}
-
-void nature::node::ClockPublisher::publish(double elapsed_time) {
-  // Not currently supported on ROS2 branch
-}
-
-#endif // ROS_1
+} // namespace node
+} // namespace nature

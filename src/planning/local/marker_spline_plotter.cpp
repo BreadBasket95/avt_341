@@ -1,18 +1,18 @@
 #include <limits>
-#include "nature/planning/local/rviz_spline_plotter.h"
+#include "nature/planning/local/marker_spline_plotter.h"
 #include <nature/planning/local/spline_path.h>
 #include <sstream>
 
 namespace nature {
   namespace planning{
 
-    RVIZPlotter::RVIZPlotter(std::shared_ptr<nature::visualization::VisualizerBase> visualizer, const std::string & cost_vis,
-                             std::shared_ptr<nature::node::NodeProxy> node, float w_c, float w_s, float w_r, float w_d, float w_t, float cost_vis_text_size_) : Plotter(visualizer), cost_vis_(cost_vis), node_(node),
-                                                                                                                                                      w_c_(w_c), w_s_(w_s), w_r_(w_r), w_d_(w_d), w_t_(w_t), cost_vis_text_size_(cost_vis_text_size_) {
+    MarkerPlotter::MarkerPlotter(std::shared_ptr<nature::visualization::VisualizerBase> visualizer, const std::string & cost_vis,
+                                 std::shared_ptr<nature::node::NodeProxy> node, float w_c, float w_s, float w_r, float w_d, float w_t, float cost_vis_text_size_) : Plotter(visualizer), cost_vis_(cost_vis), node_(node),
+                                                                                                                                                          w_c_(w_c), w_s_(w_s), w_r_(w_r), w_d_(w_d), w_t_(w_t), cost_vis_text_size_(cost_vis_text_size_) {
       candidate_paths_publisher = node->create_publisher<nature::msg::MarkerArray>("nature/candidate_paths", 1);
     }
 
-    nature::msg::Marker RVIZPlotter::get_marker_msg(int type, int id, bool is_blocked) const{
+    nature::msg::Marker MarkerPlotter::get_marker_msg(int type, int id, bool is_blocked) const{
       nature::msg::Marker marker;
       marker.header.frame_id = "map";
       marker.header.stamp = node_->get_stamp();
@@ -37,7 +37,7 @@ namespace nature {
       return marker;
     }
 
-    void RVIZPlotter::Display(bool save, const std::string & ofname, int nx, int ny) {
+    void MarkerPlotter::Display(bool save, const std::string & ofname, int nx, int ny) {
       if (!map_set_)return;
 
       nature::msg::Marker candidate_paths_marker = get_marker_msg(nature::msg::Marker::LINE_LIST, 0, false);

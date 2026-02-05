@@ -4,8 +4,9 @@
 #include <fstream>
 #include <vector>
 #include <algorithm>
-// ros includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
+#include "nature/messaging/point_cloud_conversion.h"
 #include "nature/node/node_proxy.h"
 // nature includes
 #include "nature/perception/elevation_grid.h"
@@ -46,7 +47,7 @@ void PointCloudCallbackRegistered(nature::msg::PointCloud2Ptr rcv_cloud){
 	// assumes point cloud is already registered to odom frame
 	nature::msg::PointCloud point_cloud;
 	
-  bool converted = sensor_msgs::convertPointCloud2ToPointCloud(*rcv_cloud,point_cloud);
+  bool converted = nature::messaging::convertPointCloud2ToPointCloud(*rcv_cloud, point_cloud);
 	if (converted && odom_rcvd){
 		std::vector<nature::msg::Point32> points;
 		std::vector<std::vector<float>> channel_values;
@@ -89,7 +90,7 @@ void PointCloudCallbackRegistered(nature::msg::PointCloud2Ptr rcv_cloud){
 void PointCloudCallbackUnregistered(nature::msg::PointCloud2Ptr rcv_cloud){
 	nature::msg::PointCloud point_cloud;
 	
-	bool converted = sensor_msgs::convertPointCloud2ToPointCloud(*rcv_cloud,point_cloud);
+	bool converted = nature::messaging::convertPointCloud2ToPointCloud(*rcv_cloud, point_cloud);
 
 	nature::msg::Odometry pose_to_use;
 	double dt = GetPoseToUse(pose_to_use, rcv_cloud);
@@ -196,10 +197,10 @@ int main(int argc, char *argv[]) {
     cull_lidar_points_dist_sqr = cull_lidar_points_dist * cull_lidar_points_dist;
 
 
-  bool use_rviz = display == "rviz";
+  bool use_markers = display == "markers";
     std::shared_ptr<nature::node::Publisher<nature::msg::OccupancyGrid>> grid_pub_vis;
     std::shared_ptr<nature::node::Publisher<nature::msg::OccupancyGrid>> grid_segmentation_vis_pub;
-    if(use_rviz){
+    if(use_markers){
       grid_pub_vis = n->create_publisher<nature::msg::OccupancyGrid>("nature/occupancy_grid_vis", 1);
       grid_segmentation_vis_pub = n->create_publisher<nature::msg::OccupancyGrid>("nature/segmentation_grid_vis", 1);
     }
@@ -230,7 +231,7 @@ int main(int argc, char *argv[]) {
 				grid_segmentation_pub->publish(grd);
 			}
 
-			if(use_rviz && nloops % 10 == 0){
+			if(use_markers && nloops % 10 == 0){
 				nature::msg::OccupancyGrid grd_vis = grid.GetGrid( true);
 				grd_vis.header.stamp = n->get_stamp();
 				grid_pub_vis->publish(grd_vis);

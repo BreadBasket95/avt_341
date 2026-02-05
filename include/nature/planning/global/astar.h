@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <nature/visualization/base_visualizer.h>
-#include "nature/node/ros_types.h"
+#include "nature/messaging/message_types.h"
 
 namespace nature {
 namespace planning{

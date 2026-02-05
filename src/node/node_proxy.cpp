@@ -3,66 +3,35 @@
 namespace nature {
 namespace node {
 
-#ifdef ROS_1
-
-Rate::Rate(double hz) : rate_(hz) {
+Rate::Rate(double hz) {
+  if (hz <= 0.0) {
+    period_ = std::chrono::duration<double>(0.0);
+  } else {
+    period_ = std::chrono::duration<double>(1.0 / hz);
+  }
 }
 
 void Rate::sleep() {
-    rate_.sleep();
+  if (period_.count() <= 0.0) {
+    return;
+  }
+  std::this_thread::sleep_for(period_);
 }
 
-NodeProxy::NodeProxy(const std::string &node_name) {
+NodeProxy::NodeProxy(const std::string &node_name) : name_(node_name), start_time_(std::chrono::steady_clock::now()) {}
+
+Time NodeProxy::get_stamp() const {
+  auto now = std::chrono::steady_clock::now();
+  return std::chrono::duration<double>(now - start_time_).count();
 }
 
 double NodeProxy::get_now_seconds() const {
-    return get_stamp().toSec();
-}
-
-ros::Time NodeProxy::get_stamp() const {
-    return ros::Time::now();
+  return get_stamp();
 }
 
 void NodeProxy::spin_some() {
-    ros::spinOnce();
+  // Placeholder: no background event loop yet.
 }
-
-#else
-
-    Rate::Rate(double hz) : rate_(hz) {
-    }
-
-    void Rate::sleep() {
-      rate_.sleep();
-    }
-
-    NodeProxy::NodeProxy(const std::string &node_name) {
-      node_ = rclcpp::Node::make_shared("nature_control_node");
-      this->get_parameter("/is_empty_waypoints", is_empty_waypoints_, false);
-    }
-
-    rclcpp::Logger NodeProxy::get_logger() const {
-      return node_->get_logger();
-    }
-
-    rclcpp::Time NodeProxy::get_stamp() const {
-      return node_->get_clock()->now();
-    }
-
-    rclcpp::Clock::SharedPtr NodeProxy::get_clock() const {
-      return node_->get_clock();
-    }
-
-    double NodeProxy::get_now_seconds() const {
-      return get_stamp().seconds();
-    }
-
-    void NodeProxy::spin_some() {
-      rclcpp::spin_some(node_);
-    }
-
-#endif
-
 
 } // namespace node
 } // namespace nature

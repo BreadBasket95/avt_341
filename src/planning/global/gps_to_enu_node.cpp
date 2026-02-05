@@ -1,7 +1,7 @@
 /**
  * \file gps_to_enu_node.cpp
  * 
- * ROS node for reading in a list of waypoints, converting to UTM, subscribing to a UTM transform, and republishing in ENU
+ * Node for reading in a list of waypoints, converting to UTM, and republishing in ENU
  * 
  * \author Chris Goodin
  *
@@ -10,12 +10,8 @@
  * \date 1/21/2022
  */
 
-// ros includes
-//#include <tf/transform_listener.h>
-//#include "ros/ros.h"
-//#include "nav_msgs/Path.h"
-//#include "sensor_msgs/NavSatFix.h"
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 // local includes
 #include "nature/nature_utils.h"
@@ -40,24 +36,12 @@ void NavSatCallback(nature::msg::NavSatFixPtr rcv_fix){
 int main(int argc, char **argv){
 
     auto n = nature::node::init_node(argc,argv,"gps_to_enu_node");
-    //ros::init(argc, argv, "gps_to_enu_node");
-	//ros::NodeHandle n;
-
     auto path_pub = n->create_publisher<nature::msg::Path>("nature/enu_waypoints", 10);
-    //ros::Publisher path_pub = n.advertise<nav_msgs::Path>("/nature/enu_waypoints",10);
-
-    //ros::Subscriber navsat_sub = n.subscribe("/piksi_imu/navsatfix_best_fix", 10, NavSatCallback);
     auto navsat_sub = n->create_subscription<nature::msg::NavSatFix>("/piksi_imu/navsatfix_best_fix", 10, NavSatCallback);
 
 
     std::vector<double> gps_waypoints_lat, gps_waypoints_lon;
 
-    //if (n.hasParam("gps_waypoints_lon")){
-	//	n.getParam("gps_waypoints_lon", gps_waypoints_lon);
-	//}
-    //if (n.hasParam("gps_waypoints_lat")){
-	//	n.getParam("gps_waypoints_lat", gps_waypoints_lat);
-	//}
     n->get_parameter("/gps_waypoints_lon", gps_waypoints_lon, std::vector<double>(0));
     n->get_parameter("/gps_waypoints_lat", gps_waypoints_lat, std::vector<double>(0));
 
@@ -82,55 +66,12 @@ int main(int argc, char **argv){
         path.push_back(point);
     }
 
-    //nature::msg::Path enu_path;
-
-    //tf::TransformListener listener;
-
     nature::node::Rate loop_rate(10);
-    //ros::Rate rate(10.0);
 
     int count = 0;
     float utm_north = 0.0f;
     float utm_east = 0.0f;
-    /*bool tf_rcvd = false;
-
-    tf::StampedTransform transform;
-    try {
-        listener.lookupTransform("/odom", "/utm",  ros::Time(0), transform);
-        utm_east = transform.getOrigin().x();
-        utm_north = transform.getOrigin().y();
-        tf_rcvd = true;
-    }
-    catch (tf::TransformException ex){
-        //ROS_ERROR("%s",ex.what());
-        //ros::Duration(0.1).sleep();
-    }*/
-
-    while(nature::node::ok()){
-    //while (ros::ok()){
-
-        /*if (!tf_rcvd){
-            try {
-                listener.lookupTransform("/odom", "/utm",  ros::Time(0), transform);
-                utm_east = transform.getOrigin().x();
-                utm_north = transform.getOrigin().y();
-                tf_rcvd = true;
-                std::ofstream fout;
-                fout.open("gps_convert_log.txt");
-                fout<<"UTM Origin: ("<<-utm_east<<", "<<-utm_north<<")"<<std::endl;
-                fout<<"Waypoints: "<<std::endl;
-                for (int32_t i = 0; i < path.size(); i++){
-                    fout<<"("<<path[i][0] + utm_east<<", "<< path[i][1] + utm_north<<")"<<std::endl;
-                }
-                fout.close();
-            }
-            catch (tf::TransformException ex){
-                //ROS_ERROR("%s",ex.what());
-                //ros::Duration(0.1).sleep();
-            }
-        }
-        else {
-        */
+    while (nature::node::ok()) {
         if (fix_rcvd){
 
             if (count==0){
@@ -152,10 +93,9 @@ int main(int argc, char **argv){
                 fout.close();
             }
 
-            nature::msg::Path ros_path;
-            //nav_msgs::Path ros_path;
-            ros_path.header.frame_id = "odom";
-            ros_path.poses.clear();
+            nature::msg::Path path_msg;
+            path_msg.header.frame_id = "odom";
+            path_msg.poses.clear();
             for (int32_t i = 0; i < path.size(); i++){
                 nature::msg::PoseStamped pose;
                 pose.pose.position.x = path[i][0] - utm_east;
@@ -165,24 +105,15 @@ int main(int argc, char **argv){
                 pose.pose.orientation.x = 0.0f;
                 pose.pose.orientation.y = 0.0f;
                 pose.pose.orientation.z = 0.0f;
-                ros_path.poses.push_back(pose);
+                path_msg.poses.push_back(pose);
             } 
-
-            ros_path.header.stamp = n->get_stamp();
-            //ros_path.header.seq = count;
-            //nature::node::set_seq(ros_path.header, count);
-
-            for (int i = 0; i < ros_path.poses.size(); i++){
-                ros_path.poses[i].header = ros_path.header;
+            path_msg.header.stamp = n->get_stamp();
+            for (int i = 0; i < path_msg.poses.size(); i++){
+                path_msg.poses[i].header = path_msg.header;
             }
-
-            path_pub->publish(ros_path);
-            //path_pub.publish(ros_path);
+            path_pub->publish(path_msg);
             count++;
         }
-
-        //rate.sleep();
-		//ros::spinOnce();
         n->spin_some();
         loop_rate.sleep();
     }

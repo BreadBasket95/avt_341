@@ -1,7 +1,7 @@
 /**
  * \file nature_control_node.cpp
  *
- * ROS node to subsribe to a trajectory message and 
+ * Node to subscribe to a trajectory message and
  * convert it to a driving command using the pure-pursuit algorithm
  * 
  * \author Chris Goodin
@@ -11,7 +11,7 @@
  * \date 7/13/2018
  */
 #include <iostream>
-#include "nature/node/ros_types.h"
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 //nature includes
 #include "nature/control/pure_pursuit_controller.h"
@@ -168,8 +168,8 @@ int main(int argc, char *argv[]){
     controller.GetPidSpeedController()->SetOvershootLimiter(false);
   }
 
-  bool display_rviz = display == "rviz";
-  auto next_waypoint_pub = display_rviz ? n->create_publisher<nature::msg::PointStamped>("nature/control_next_waypoint", 1) : nullptr;
+  bool display_markers = display == "markers";
+  auto next_waypoint_pub = display_markers ? n->create_publisher<nature::msg::PointStamped>("nature/control_next_waypoint", 1) : nullptr;
 
   float rate = 100.0f;
   float dt = 1.0f/rate;
@@ -272,7 +272,7 @@ int main(int argc, char *argv[]){
     // break the loop when an end state is reached
     if (time_to_quit)break;
     
-    if(display_rviz){
+    if(display_markers){
       nature::msg::PointStamped next_waypoint_msg;
       next_waypoint_msg.point.x = goal.x;
       next_waypoint_msg.point.y = goal.y;

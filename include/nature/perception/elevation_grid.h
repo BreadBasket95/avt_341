@@ -13,7 +13,7 @@
 #include <vector>
 #include <limits>
 #include <string>
-#include "nature/node/ros_types.h"
+#include "nature/messaging/message_types.h"
 
 namespace nature{
 namespace perception{

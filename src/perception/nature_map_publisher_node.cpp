@@ -4,8 +4,8 @@
 //#include <fstream>
 //#include <vector>
 //#include <algorithm>
-// ros includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 
 std::vector<double> obs_x_list, obs_y_list, obs_r_list;
@@ -87,9 +87,9 @@ int main(int argc, char *argv[]) {
 		exit(29);
 	}
 
-  bool use_rviz = display == "rviz";
+  bool use_markers = display == "markers";
   std::shared_ptr<nature::node::Publisher<nature::msg::OccupancyGrid>> grid_pub_vis;
-  if(use_rviz){
+  if(use_markers){
     grid_pub_vis = n->create_publisher<nature::msg::OccupancyGrid>("nature/occupancy_grid_vis", 1);
   }
 
@@ -103,7 +103,7 @@ int main(int argc, char *argv[]) {
     grd.header.stamp = n->get_stamp();
 		grid_pub->publish(grd);
 
-		if(use_rviz && nloops % 10 == 0){
+		if(use_markers && nloops % 10 == 0){
 			grd_vis.header.stamp = n->get_stamp();
 			grid_pub_vis->publish(grd_vis);
 		}

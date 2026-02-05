@@ -15,8 +15,8 @@
 #include "nature/planning/local/candidate.h"
 #include "nature/visualization/base_visualizer.h"
 
-// ros includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 
 
 namespace nature {

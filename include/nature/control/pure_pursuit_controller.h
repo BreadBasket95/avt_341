@@ -20,7 +20,7 @@
 #define PURE_PURSUIT_CONTROLLER_H
 
 #include "nature/control/pid_controller.h"
-#include "nature/node/ros_types.h"
+#include "nature/messaging/message_types.h"
 #include "nature/nature_utils.h"
 
 namespace nature {

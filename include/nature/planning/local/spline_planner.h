@@ -2,7 +2,7 @@
  * \class Path
  *
  * Class for the path planner. 
- * Adapated for use in off-road with ROS from the paper:
+ * Adapted for use in off-road with the stack messaging from the paper:
  * 
  * Hu, X., Chen, L., Tang, B., Cao, D., & He, H. (2018). 
  * Dynamic path planning for autonomous driving on various roads with avoidance of static and moving obstacles. 
@@ -18,8 +18,8 @@
 #include <vector>
 #include "nature/planning/local/spline_path.h"
 #include "nature/planning/local/candidate.h"
-// ROS INCLUDES
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 
 namespace nature {
 namespace planning{
@@ -57,8 +57,8 @@ public:
 
 	/**
 	 * Calculate a list of candidate costs given an occupancy grid and vehicle odometry.
-	 * \param grid ROS occupancy grid.
-	 * \param odom ROS odometry of the current vehicle.
+	 * \param grid occupancy grid.
+	 * \param odom odometry of the current vehicle.
 	 */ 
 	bool CalculateCandidateCosts(nature::msg::OccupancyGrid grid, nature::msg::OccupancyGrid segmentation_grid, nature::msg::Odometry odom);
 

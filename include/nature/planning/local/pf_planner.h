@@ -10,7 +10,7 @@
  * Original source code from:
  * https://github.com/AtsushiSakai/PythonRobotics/tree/master/PathPlanning/PotentialFieldPlanning\
  *
- * Modified by CTG to be faster, integrate with ROS, and work with an Occupancy grid.
+ * Modified by CTG to be faster, integrate with the stack messaging, and work with an Occupancy grid.
  *
  * \author Chris Goodin
  *
@@ -20,8 +20,8 @@
 #define PF_PLANNER_H
 // c++ includes
 #include <vector>
-// ROS INCLUDES
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 
 namespace nature {
 namespace planning{
@@ -35,8 +35,8 @@ public:
 
 	/**
 	 * Calculate a list of candidate costs given an occupancy grid and vehicle odometry.
-	 * \param grid ROS occupancy grid.
-	 * \param odom ROS odometry of the current vehicle.
+	 * \param grid occupancy grid.
+	 * \param odom odometry of the current vehicle.
 	 */ 
 	nature::msg::Path Plan(nature::msg::OccupancyGrid grid, nature::msg::Odometry odom);
 

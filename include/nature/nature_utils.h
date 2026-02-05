@@ -8,7 +8,7 @@
 #ifndef NATURE_UTILS_H
 #define NATURE_UTILS_H
 
-#include "nature/node/ros_types.h"
+#include "nature/messaging/message_types.h"
 #include <iomanip>
 #include <sstream>
 

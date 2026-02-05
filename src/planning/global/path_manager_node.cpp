@@ -1,7 +1,7 @@
 /**
  * \file path_manager_node.cpp
  * 
- * ROS node that demonstrates publishing an updated path. Param wait_period controls when the new waypoints are published. Default is 30 seconds which works with the mavs_example.
+ * Node that demonstrates publishing an updated path. Param wait_period controls when the new waypoints are published. Default is 30 seconds which works with the mavs_example.
  * 
  * \author Daniel Carruth
  *
@@ -10,8 +10,8 @@
  * \date 8/11/2020
  */
 
-// ros includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 // local includes
 #include "nature/nature_utils.h"
@@ -40,9 +40,9 @@ int main(int argc, char **argv)
         {
             std::vector<std::vector<float>> path = {{0, 10}, {10, 20}, {10, 50}};
 
-            nature::msg::Path ros_path;
-            ros_path.header.frame_id = "odom";
-            ros_path.poses.clear();
+            nature::msg::Path path_msg;
+            path_msg.header.frame_id = "odom";
+            path_msg.poses.clear();
             for (int32_t i = 0; i < path.size(); i++){
                 nature::msg::PoseStamped pose;
                 pose.pose.position.x = static_cast<float>(path[i][0]);
@@ -52,17 +52,16 @@ int main(int argc, char **argv)
                 pose.pose.orientation.x = 0.0f;
                 pose.pose.orientation.y = 0.0f;
                 pose.pose.orientation.z = 0.0f;
-                ros_path.poses.push_back(pose);
+                path_msg.poses.push_back(pose);
             } 
+            path_msg.header.stamp = n->get_stamp();
+            nature::node::set_seq(path_msg.header, count);
 
-            ros_path.header.stamp = n->get_stamp();
-            nature::node::set_seq(ros_path.header, count);
-
-            for (int i = 0; i < ros_path.poses.size(); i++){
-                ros_path.poses[i].header = ros_path.header;
+            for (int i = 0; i < path_msg.poses.size(); i++){
+                path_msg.poses[i].header = path_msg.header;
             }
 
-            path_pub->publish(ros_path);
+            path_pub->publish(path_msg);
             count++;
             msg_sent = 1;
         }

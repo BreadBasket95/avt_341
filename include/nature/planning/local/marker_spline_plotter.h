@@ -2,21 +2,22 @@
 // Created by stefan on 2021-08-19.
 //
 
-#ifndef NATURE_RVIZ_SPLINE_PLOTTER_H
-#define NATURE_RVIZ_SPLINE_PLOTTER_H
+#ifndef NATURE_MARKER_SPLINE_PLOTTER_H
+#define NATURE_MARKER_SPLINE_PLOTTER_H
 
 #include "nature/planning/local/spline_plotter.h"
 #include "nature/visualization/base_visualizer.h"
-#include "nature/node/ros_types.h"
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 
 namespace nature {
   namespace planning{
 
-    class RVIZPlotter : public Plotter {
+    class MarkerPlotter : public Plotter {
     public:
-      RVIZPlotter(std::shared_ptr<nature::visualization::VisualizerBase> visualizer, const std::string & cos_vis,
-                  std::shared_ptr<nature::node::NodeProxy> node, float w_c, float w_s, float w_r, float w_d, float w_t, float cost_vis_text_size_);
+      MarkerPlotter(std::shared_ptr<nature::visualization::VisualizerBase> visualizer, const std::string & cos_vis,
+                    std::shared_ptr<nature::node::NodeProxy> node, float w_c, float w_s, float w_r, float w_d, float w_t,
+                    float cost_vis_text_size_);
       virtual void Display(bool save, const std::string & ofname, int nx, int ny) override;
 
     private:
@@ -34,4 +35,4 @@ namespace nature {
   } // namespace planning
 } // namespace nature
 
-#endif //NATURE_RVIZ_SPLINE_PLOTTER_H
+#endif //NATURE_MARKER_SPLINE_PLOTTER_H

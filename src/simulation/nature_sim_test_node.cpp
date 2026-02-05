@@ -1,5 +1,5 @@
-//ros includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 #include "nature/node/clock_publisher.h"
 // point cloud includes
@@ -77,13 +77,12 @@ int main(int argc, char **argv){
     };
 	std::vector<double> veh_data = {0.0, -50.0, 1.8, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 	nature::msg::Float64MultiArray mpc_data_msg;
-	//mpc_data_msg.layout.dim.push_back(std_msgs::MultiArrayDimension());
 	mpc_data_msg.layout.dim.push_back(nature::msg::MultiArrayDimension());
 	mpc_data_msg.layout.dim[0].size = veh_data.size();
 	mpc_data_msg.layout.dim[0].stride = 1;
 	mpc_data_msg.layout.dim[0].label = "x";
 
-  nature::perception::PointCloudGenerator::toROSMsg(points, seg_values,pc2);
+  nature::perception::PointCloudGenerator::toPointCloud2(points, seg_values, pc2);
   pc2.header.frame_id = "odom";
   nature::node::set_seq(pc2.header, 0);
 
@@ -95,7 +94,7 @@ int main(int argc, char **argv){
 	double elapsed_time = 0.0;
 	int nloops = 0;
 	float desired_speed = 5.0f;
-	// ros simulation loop
+	// simulation loop
 	while (nature::node::ok()) {
 
 		// publish the odometry message
@@ -131,9 +130,8 @@ int main(int argc, char **argv){
 		
 		n->spin_some();
 		nloops++;
-	} //while ros OK
+	} //while ok
 
 
 	return 0;
 }
-

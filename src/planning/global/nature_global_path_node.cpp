@@ -1,7 +1,7 @@
 /**
  * \file nature_global_path_node.cpp
  * 
- * ROS Node that publishes a user defined path as a global path.
+ * Node that publishes a user defined path as a global path.
  * 
  * \author Chris Goodin
  *
@@ -10,8 +10,8 @@
  * \date 9/1/2020
  */
 
-// ros includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 // local includes
 #include "nature/nature_utils.h"
@@ -104,7 +104,6 @@ int main(int argc, char *argv[])
   // Initialize current waypoints with the data from the waypoint yaml params
   if (num_waypoints > 0)
   {
-    //nav_msgs::Path loaded_waypoints;
     current_waypoints.poses.clear();
     current_waypoints.header.frame_id = "odom";
     //current_waypoints.header.frame_id = "map";
@@ -158,10 +157,9 @@ int main(int argc, char *argv[])
 
       std::vector<std::vector<float>> path = astar_planner.PlanPath(&current_grid, &segmentation_grid, goal, pos);
 
-      nature::msg::Path ros_path;
-      ros_path.header.frame_id = "odom";
-      //ros_path.header.frame_id = "map";
-      ros_path.poses.clear();
+      nature::msg::Path path_msg;
+      path_msg.header.frame_id = "odom";
+      path_msg.poses.clear();
       for (int32_t i = 0; i < path.size(); i++){
         nature::msg::PoseStamped pose;
         pose.pose.position.x = static_cast<float>(path[i][0]);
@@ -171,12 +169,12 @@ int main(int argc, char *argv[])
         pose.pose.orientation.x = 0.0f;
         pose.pose.orientation.y = 0.0f;
         pose.pose.orientation.z = 0.0f;
-        ros_path.poses.push_back(pose);
+        path_msg.poses.push_back(pose);
       }
       // ctg 8/19/21
       // if not on the last waypoint, add a straight path to the next waypoint to the global path
       // this helps the local planner make smooth transitions between waypoints
-      if (ros_path.poses.size()>1) {
+      if (path_msg.poses.size()>1) {
         int cp =current_waypoint;
         while (cp<current_waypoints.poses.size()-1){
           nature::msg::PoseStamped pose;
@@ -187,19 +185,19 @@ int main(int argc, char *argv[])
           pose.pose.orientation.x = 0.0f;
           pose.pose.orientation.y = 0.0f;
           pose.pose.orientation.z = 0.0f;
-          ros_path.poses.push_back(pose);
+          path_msg.poses.push_back(pose);
           cp++;
         }
       }
 
-      ros_path.header.stamp = n->get_stamp();
-      nature::node::set_seq(ros_path.header, nl);
+      path_msg.header.stamp = n->get_stamp();
+      nature::node::set_seq(path_msg.header, nl);
 
-      for (int i = 0; i < ros_path.poses.size(); i++){
-        ros_path.poses[i].header = ros_path.header;
+      for (int i = 0; i < path_msg.poses.size(); i++){
+        path_msg.poses[i].header = path_msg.header;
       }
 
-      path_pub->publish(ros_path);
+      path_pub->publish(path_msg);
       waypoint_pub->publish(current_waypoints);
 
 

@@ -8,8 +8,8 @@
  * 
  * \date 8/31/2020
  */
-// ROS includes
-#include "nature/node/ros_types.h"
+// messaging includes
+#include "nature/messaging/message_types.h"
 #include "nature/node/node_proxy.h"
 // nature includes
 #include "nature/planning/local/spline_planner.h"
@@ -107,7 +107,7 @@ int main(int argc, char *argv[]){
     unsigned int loop_count = 0;
     float dt = 1.0f / rate;
     float elapsed_time = 0.0f;
-    nature::node::Rate rosrate(rate);
+    nature::node::Rate loop_rate(rate);
     float path_age = 0.0f;
     float s_old = 0.0f;
     bool old_path_still_good = false;
@@ -254,9 +254,8 @@ int main(int argc, char *argv[]){
         double end_secs = n->get_now_seconds();
         elapsed_time += dt;
         n->spin_some();
-        rosrate.sleep();
+        loop_rate.sleep();
     }
 
     return 0;
 }
-
